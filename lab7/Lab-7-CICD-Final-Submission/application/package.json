@@ -1,0 +1,16 @@
+{
+  "name": "devops-lab7-cicd-portal",
+  "version": "1.0.0",
+  "description": "MCA DevOps Lab Exercise 7 - Node.js & Express application for Jenkins and GitHub Actions CI/CD pipelines",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "build": "node scripts/build.js",
+    "test": "node --test tests/app.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
+

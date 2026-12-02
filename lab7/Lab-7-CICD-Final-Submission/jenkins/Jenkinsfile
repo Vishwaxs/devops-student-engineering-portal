@@ -1,0 +1,89 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        APP_DIR        = 'lab7/Lab-7-CICD-Final-Submission/application'
+        DOCKERFILE     = 'lab7/Lab-7-CICD-Final-Submission/docker/Dockerfile'
+        VERIFY_SCRIPT  = 'lab7/Lab-7-CICD-Final-Submission/scripts/verify_deployment.ps1'
+        IMAGE_NAME     = 'lab7-cicd-portal'
+        CONTAINER_NAME = 'lab7-portal-jenkins'
+        HOST_PORT      = '8095'
+        DEPLOY_SOURCE  = 'Jenkins'
+        APP_VERSION    = '1.0.0'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    env.GIT_COMMIT_SHORT = bat(
+                        script: '@git rev-parse --short HEAD',
+                        returnStdout: true
+                    ).trim()
+                }
+                echo "Checked out commit ${env.GIT_COMMIT_SHORT} on branch ${env.GIT_BRANCH ?: 'feature/lab-7-cicd'}"
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir("${APP_DIR}") {
+                    bat 'npm ci --no-audit --no-fund'
+                }
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir("${APP_DIR}") {
+                    withEnv(["GIT_COMMIT=${env.GIT_COMMIT_SHORT}"]) {
+                        bat 'npm run build'
+                    }
+                }
+                archiveArtifacts artifacts: "${APP_DIR}/dist/build-info.json", fingerprint: true
+            }
+        }
+
+        stage('Test') {
+            steps {
+                dir("${APP_DIR}") {
+                    bat 'npm test'
+                }
+            }
+        }
+
+        stage('Docker Package') {
+            steps {
+                bat "docker build -f \"${DOCKERFILE}\" --build-arg APP_VERSION=${APP_VERSION} --build-arg \"DEPLOY_SOURCE=${DEPLOY_SOURCE}\" --build-arg BUILD_NUMBER=${BUILD_NUMBER} --build-arg GIT_COMMIT=${GIT_COMMIT_SHORT} -t ${IMAGE_NAME}:jenkins-${BUILD_NUMBER} -t ${IMAGE_NAME}:jenkins-latest \"${APP_DIR}\""
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                bat "docker rm -f ${CONTAINER_NAME} >nul 2>&1 || ver >nul"
+                bat "docker run -d --name ${CONTAINER_NAME} --restart unless-stopped -p ${HOST_PORT}:8080 -e ENVIRONMENT=jenkins-docker ${IMAGE_NAME}:jenkins-${BUILD_NUMBER}"
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                bat "powershell -NoProfile -ExecutionPolicy Bypass -File \"${VERIFY_SCRIPT}\" -BaseUrl \"http://127.0.0.1:${HOST_PORT}\" -ExpectedSource \"${DEPLOY_SOURCE}\""
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Jenkins pipeline #${BUILD_NUMBER} succeeded. App live on http://localhost:${HOST_PORT}"
+        }
+        failure {
+            bat "docker logs ${CONTAINER_NAME} --tail 30 2>&1 || ver >nul"
+        }
+    }
+}
+
