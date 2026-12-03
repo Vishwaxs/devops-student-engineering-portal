@@ -1,0 +1,10 @@
+# Plain Kubernetes reference manifest (primary deployment is via helm/cia3-portal)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cia3-devops
+  labels:
+    app.kubernetes.io/name: cia3-portal
+    app.kubernetes.io/part-of: cia3-end-to-end-devops
+    course: mca-devops
+    assessment: cia3

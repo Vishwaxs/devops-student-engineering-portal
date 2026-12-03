@@ -1,0 +1,15 @@
+# Plain Kubernetes reference manifest (primary deployment is via helm/cia3-portal)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cia3-portal-config
+  namespace: cia3-devops
+  labels:
+    app.kubernetes.io/name: cia3-portal
+    app: cia3-portal
+data:
+  APP_NAME: "CIA-3 Student Engineering Portal"
+  ENVIRONMENT: "production"
+  APP_COURSE: "2026-5 MCA B-DevOps"
+  APP_MESSAGE: "Configuration injected from Kubernetes ConfigMap (cia3-portal-config)"
+  LOG_LEVEL: "info"

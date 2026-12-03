@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cia3-portal.configMapName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cia3-portal.labels" . | nindent 4 }}
+data:
+  APP_NAME: {{ .Values.config.appName | quote }}
+  ENVIRONMENT: {{ .Values.config.environment | quote }}
+  APP_COURSE: {{ .Values.config.appCourse | quote }}
+  APP_MESSAGE: {{ .Values.config.appMessage | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}

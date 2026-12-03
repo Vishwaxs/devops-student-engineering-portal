@@ -1,0 +1,18 @@
+# Local/development override with single replica and debug logging
+# Usage:
+#   helm upgrade --install cia3-portal ./helm/cia3-portal \
+#     -n cia3-devops --create-namespace -f ./helm/cia3-portal/values-dev.yaml
+
+replicaCount: 1
+
+image:
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+config:
+  environment: "development"
+  appMessage: "Development environment override (values-dev.yaml)"
+  logLevel: "debug"
+
+cronjob:
+  suspend: true

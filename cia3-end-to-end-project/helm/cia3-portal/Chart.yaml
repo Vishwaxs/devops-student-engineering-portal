@@ -1,0 +1,15 @@
+apiVersion: v2
+name: cia3-portal
+description: Helm chart for the CIA-3 Student Engineering Portal (Deployment, ConfigMap, ServiceAccount, NodePort Service, Smoke Job, and Health-Audit CronJob)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - cia3
+  - devops
+  - kubernetes
+  - portal
+  - prometheus
+maintainers:
+  - name: Vishwas Vashishtha
+    url: https://github.com/Vishwaxs/devops-student-engineering-portal

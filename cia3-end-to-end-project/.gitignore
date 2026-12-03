@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.zip
+*.log
+*.tmp
+*.bak
+.env
+.env.local
+kubeconfig*
+*.kubeconfig
+*.secret.yaml
+!kubernetes/secret-example.yaml
+!monitoring/**/secret-example.yaml
+

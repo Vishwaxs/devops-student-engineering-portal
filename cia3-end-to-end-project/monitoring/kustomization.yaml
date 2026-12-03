@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: cia3-devops
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: cia3-monitoring
+    includeSelectors: false
+
+resources:
+  - k8s/01-prometheus.yaml
+  - k8s/02-alertmanager-and-webhook.yaml
+  - k8s/03-grafana.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: cia3-prometheus-config
+    files:
+      - prometheus/prometheus.yml
+      - prometheus/alert-rules.yml
+  - name: cia3-alertmanager-config
+    files:
+      - alertmanager/alertmanager.yml
+  - name: cia3-grafana-datasources
+    files:
+      - grafana/provisioning/datasources/prometheus.yml
+  - name: cia3-grafana-dashboards-prov
+    files:
+      - grafana/provisioning/dashboards/dashboards.yml
+  - name: cia3-grafana-dashboard-json
+    files:
+      - grafana/dashboards/cia3-application-observability.json

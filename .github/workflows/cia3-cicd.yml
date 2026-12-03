@@ -1,0 +1,290 @@
+name: CIA-3 End-to-End DevOps Pipeline
+
+on:
+  push:
+    branches:
+      - feature/cia3-end-to-end-devops
+    paths:
+      - 'cia3-end-to-end-project/**'
+      - '.github/workflows/cia3-cicd.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: cia3-cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT_DIR: cia3-end-to-end-project
+  APP_DIR: cia3-end-to-end-project/app
+  DOCKERFILE: cia3-end-to-end-project/docker/Dockerfile
+  HELM_CHART: cia3-end-to-end-project/helm/cia3-portal
+  MONITORING_DIR: cia3-end-to-end-project/monitoring
+  K8S_NAMESPACE: cia3-devops
+  HELM_RELEASE: cia3-portal
+  APP_VERSION: '1.0.0'
+
+jobs:
+  ci-build-and-test:
+    name: CI - Lint, Audit, Test & Chart Validation (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: cia3-end-to-end-project/app/package-lock.json
+
+      - name: Install Application Dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Static Syntax Checks
+        working-directory: ${{ env.APP_DIR }}
+        run: npm run lint
+
+      - name: Run Dependency Vulnerability Audit
+        working-directory: ${{ env.APP_DIR }}
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build Application Metadata
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          APP_VERSION: ${{ env.APP_VERSION }}
+          DEPLOY_SOURCE: GitHub Actions
+          BUILD_NUMBER: ${{ github.run_number }}
+          GIT_COMMIT: ${{ github.sha }}
+        run: npm run build
+
+      - name: Execute Unit & Integration Tests
+        working-directory: ${{ env.APP_DIR }}
+        run: npm test
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint and Template Helm Chart
+        run: |
+          helm lint "${{ env.HELM_CHART }}" --strict
+          helm template "${{ env.HELM_RELEASE }}" "${{ env.HELM_CHART }}" -n "${{ env.K8S_NAMESPACE }}" > /dev/null
+
+      - name: Validate Monitoring JSON & YAML Configs
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'EOF'
+          import json, pathlib, yaml
+          for p in pathlib.Path("${{ env.MONITORING_DIR }}").rglob("*.y*ml"):
+              list(yaml.safe_load_all(p.read_text(encoding="utf-8")))
+              print(f"YAML OK: {p}")
+          for p in pathlib.Path("cia3-end-to-end-project/kubernetes").glob("*.y*ml"):
+              list(yaml.safe_load_all(p.read_text(encoding="utf-8")))
+              print(f"YAML OK: {p}")
+          dash = pathlib.Path("${{ env.MONITORING_DIR }}/grafana/dashboards/cia3-application-observability.json")
+          obj = json.loads(dash.read_text(encoding="utf-8"))
+          assert obj["uid"] == "cia3-app-obs" and len(obj["panels"]) == 10
+          print(f"Grafana dashboard validated: uid={obj['uid']} panels={len(obj['panels'])}")
+          EOF
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cia3-build-info
+          path: ${{ env.APP_DIR }}/dist/build-info.json
+
+  docker-build-and-push:
+    name: Build and Push Container Image (GHCR)
+    needs: ci-build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_name: ${{ steps.meta.outputs.image_name }}
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+      image_digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Compute Image Metadata
+        id: meta
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=${GITHUB_SHA::7}
+          echo "image_name=ghcr.io/${OWNER}/cia3-student-portal" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=ghcr.io/${OWNER}/cia3-student-portal:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Multi-Stage Image to GHCR
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.APP_DIR }}
+          file: ${{ env.DOCKERFILE }}
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_name }}:v${{ env.APP_VERSION }}
+            ${{ steps.meta.outputs.image_name }}:latest
+          build-args: |
+            APP_VERSION=${{ env.APP_VERSION }}
+            DEPLOY_SOURCE=GitHub Actions
+            BUILD_NUMBER=${{ github.run_number }}
+            GIT_COMMIT=${{ steps.meta.outputs.short_sha }}
+
+  deploy-and-verify:
+    name: Deploy to Kubernetes & Verify Observability (Self-Hosted)
+    needs: docker-build-and-push
+    runs-on: [self-hosted, Windows]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Image, Load into Kind Kubernetes & Deploy Stack
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:PATH = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
+          $imgName = "${{ needs.docker-build-and-push.outputs.image_name }}"
+          $imgTag = "${{ needs.docker-build-and-push.outputs.image_tag }}"
+          $shortSha = "${{ needs.docker-build-and-push.outputs.short_sha }}"
+          $latestTag = "${imgName}:latest"
+
+          Write-Host "Pulling $imgTag from GHCR..."
+          docker pull $imgTag
+          if ($LASTEXITCODE -ne 0) { throw "docker pull failed" }
+          docker tag $imgTag $latestTag
+
+          Write-Host "Loading $imgTag and $latestTag into Kind cluster containerd..."
+          cmd /c "docker save $imgTag | docker exec -i desktop-control-plane ctr -n k8s.io images import -"
+          if ($LASTEXITCODE -ne 0) { throw "ctr import sha tag failed" }
+          cmd /c "docker save $latestTag | docker exec -i desktop-control-plane ctr -n k8s.io images import -"
+          if ($LASTEXITCODE -ne 0) { throw "ctr import latest tag failed" }
+
+          kubectl create namespace "${{ env.K8S_NAMESPACE }}" --dry-run=client -o yaml | kubectl apply -f -
+          if ($LASTEXITCODE -ne 0) { throw "namespace apply failed" }
+
+          $runtimeToken = "cia3-run-${{ github.run_number }}-$shortSha"
+          kubectl create secret generic cia3-app-secrets -n "${{ env.K8S_NAMESPACE }}" `
+            --from-literal=APP_ADMIN_USER="cia3-admin" `
+            --from-literal=APP_API_TOKEN="$runtimeToken" `
+            --dry-run=client -o yaml | kubectl apply -f -
+          if ($LASTEXITCODE -ne 0) { throw "secret creation failed" }
+
+          Write-Host "Deploying Kubernetes Monitoring Stack (Prometheus, Alertmanager, Webhook, Grafana)..."
+          kubectl apply -k "${{ env.MONITORING_DIR }}"
+          if ($LASTEXITCODE -ne 0) { throw "kustomize monitoring apply failed" }
+          kubectl set image deployment/cia3-webhook-receiver "webhook-receiver=$imgTag" -n "${{ env.K8S_NAMESPACE }}"
+          if ($LASTEXITCODE -ne 0) { throw "webhook image update failed" }
+
+          Write-Host "Deploying Application via Helm Chart..."
+          helm upgrade --install "${{ env.HELM_RELEASE }}" "${{ env.HELM_CHART }}" `
+            -n "${{ env.K8S_NAMESPACE }}" --create-namespace `
+            --set "image.tag=sha-$shortSha" `
+            --set "config.deploySource=GitHub Actions -> Helm/K8s" `
+            --wait --timeout 180s
+          if ($LASTEXITCODE -ne 0) { throw "helm upgrade --install failed" }
+
+          foreach ($dep in @("cia3-portal", "cia3-prometheus", "cia3-alertmanager", "cia3-webhook-receiver", "cia3-grafana")) {
+            kubectl rollout status "deployment/$dep" -n "${{ env.K8S_NAMESPACE }}" --timeout=120s
+            if ($LASTEXITCODE -ne 0) { throw "rollout status failed for $dep" }
+          }
+
+          Write-Host "=== Kubernetes Resources in ${{ env.K8S_NAMESPACE }} ==="
+          kubectl get all,configmap,secret,cronjob,job -n "${{ env.K8S_NAMESPACE }}"
+
+      - name: Verify Live Endpoints via Temporary Port-Forward
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $shortSha = "${{ needs.docker-build-and-push.outputs.short_sha }}"
+          $pfPortal = Start-Process -FilePath "kubectl" -ArgumentList "port-forward","-n","${{ env.K8S_NAMESPACE }}","svc/cia3-portal-svc","18180:80" -PassThru -WindowStyle Hidden
+          $pfProm   = Start-Process -FilePath "kubectl" -ArgumentList "port-forward","-n","${{ env.K8S_NAMESPACE }}","svc/cia3-prometheus-svc","19190:9090" -PassThru -WindowStyle Hidden
+          $pfAm     = Start-Process -FilePath "kubectl" -ArgumentList "port-forward","-n","${{ env.K8S_NAMESPACE }}","svc/cia3-alertmanager-svc","19193:9093" -PassThru -WindowStyle Hidden
+          $pfGraf   = Start-Process -FilePath "kubectl" -ArgumentList "port-forward","-n","${{ env.K8S_NAMESPACE }}","svc/cia3-grafana-svc","13130:3000" -PassThru -WindowStyle Hidden
+
+          try {
+            $healthy = $false
+            for ($i = 1; $i -le 10; $i++) {
+              Start-Sleep -Seconds 2
+              try {
+                $h = Invoke-RestMethod "http://127.0.0.1:18180/healthz" -TimeoutSec 3
+                if ($h.status -eq "UP") { $healthy = $true; break }
+              } catch {}
+            }
+            if (-not $healthy) { throw "Portal healthz did not return UP via port-forward" }
+            $r = Invoke-RestMethod "http://127.0.0.1:18180/ready" -TimeoutSec 5
+            $v = Invoke-RestMethod "http://127.0.0.1:18180/version" -TimeoutSec 5
+            $sec = Invoke-RestMethod "http://127.0.0.1:18180/secret-status" -TimeoutSec 5
+            $metrics = (Invoke-WebRequest "http://127.0.0.1:18180/metrics" -UseBasicParsing -TimeoutSec 5).Content
+
+            if ($r.status -ne "READY") { throw "Portal ready not READY" }
+            if ($v.gitCommit -ne $shortSha) { throw "Expected gitCommit=$shortSha got $($v.gitCommit)" }
+            if (-not $sec.secretConfigured) { throw "Secret not configured" }
+            if ($metrics -notmatch "app_http_requests_total") { throw "Missing Prometheus metrics" }
+
+            $upCount = 0
+            for ($i = 1; $i -le 10; $i++) {
+              try {
+                $promTargets = Invoke-RestMethod "http://127.0.0.1:19190/api/v1/targets" -TimeoutSec 4
+                $upCount = @($promTargets.data.activeTargets | Where-Object { $_.health -eq "up" }).Count
+                if ($upCount -ge 4) { break }
+              } catch {}
+              Start-Sleep -Seconds 2
+            }
+            if ($upCount -lt 3) { throw "Expected at least 3 UP Prometheus targets, got $upCount" }
+            $amStatus = Invoke-RestMethod "http://127.0.0.1:19193/api/v2/status" -TimeoutSec 5
+            $gfHealth = Invoke-RestMethod "http://127.0.0.1:13130/api/health" -TimeoutSec 5
+            $gfDash = Invoke-RestMethod "http://127.0.0.1:13130/api/dashboards/uid/cia3-app-obs" -TimeoutSec 5
+
+            Write-Host "Portal /version: $($v | ConvertTo-Json -Compress)"
+            Write-Host "Secret status: $($sec | ConvertTo-Json -Compress)"
+            Write-Host "Prometheus active up targets: $upCount"
+            Write-Host "Alertmanager version: $($amStatus.versionInfo.version)"
+            Write-Host "Grafana health: $($gfHealth.database) | Dashboard panels: $($gfDash.dashboard.panels.Count)"
+
+            $summary = @(
+              "## CIA-3 End-to-End CI/CD & Kubernetes Verification",
+              "- **Pipeline Commit:** ``${{ github.sha }}``",
+              "- **GHCR Image:** ``${{ needs.docker-build-and-push.outputs.image_tag }}``",
+              "- **Image Digest:** ``${{ needs.docker-build-and-push.outputs.image_digest }}``",
+              "- **Kubernetes Namespace:** ``${{ env.K8S_NAMESPACE }}`` (Helm release ``${{ env.HELM_RELEASE }}``)",
+              "- **Portal Readiness:** ``$($r.status)`` | Version: ``$($v.version)`` | Commit: ``$($v.gitCommit)``",
+              "- **Prometheus UP Targets:** ``$upCount`` | **Alertmanager:** ``$($amStatus.versionInfo.version)`` | **Grafana Panels:** ``$($gfDash.dashboard.panels.Count)``"
+            ) -join "`n"
+            $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          } finally {
+            foreach ($p in @($pfPortal, $pfProm, $pfAm, $pfGraf)) {
+              if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            }
+          }
+
+      - name: Clean Up Runner Registry Credentials
+        if: always()
+        shell: powershell
+        run: |
+          docker logout ghcr.io 2>$null | Out-Null

@@ -1,0 +1,19 @@
+# Plain Kubernetes reference manifest (primary deployment is via helm/cia3-portal)
+apiVersion: v1
+kind: Service
+metadata:
+  name: cia3-portal-svc
+  namespace: cia3-devops
+  labels:
+    app.kubernetes.io/name: cia3-portal
+    app: cia3-portal
+spec:
+  type: NodePort
+  selector:
+    app: cia3-portal
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+      nodePort: 30180

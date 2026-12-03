@@ -1,0 +1,21 @@
+CIA-3 Student Engineering Portal deployed via Helm!
+
+Release   : {{ .Release.Name }}
+Namespace : {{ .Release.Namespace }} (recommended target: cia3-devops)
+Service   : {{ include "cia3-portal.serviceName" . }} ({{ .Values.service.type }}, port {{ .Values.service.port }} -> {{ .Values.service.targetPort }})
+Image     : {{ .Values.image.repository }}:{{ .Values.image.tag }}
+
+1. Local Port-Forward (uses :8180 to avoid colliding with :8080):
+   kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "cia3-portal.serviceName" . }} 8180:{{ .Values.service.port }}
+   Open: http://127.0.0.1:8180
+
+{{- if eq .Values.service.type "NodePort" }}
+
+2. Direct NodePort Access:
+   http://localhost:{{ .Values.service.nodePort }}
+{{- end }}
+
+3. Verify Rollout, Smoke Job, and Health-Audit CronJob:
+   kubectl rollout status deployment/{{ include "cia3-portal.fullname" . }} -n {{ .Release.Namespace }}
+   kubectl get pods,svc,jobs,cronjobs -n {{ .Release.Namespace }}
+   kubectl logs -n {{ .Release.Namespace }} job/{{ include "cia3-portal.fullname" . }}-smoke-job

@@ -1,0 +1,47 @@
+groups:
+  - name: cia3-portal-alerts
+    interval: 5s
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="cia3-portal-service"} == 0 or absent(up{job="cia3-portal-pods"} == 1)
+        for: 10s
+        labels:
+          severity: critical
+          service: cia3-portal
+          namespace: cia3-devops
+        annotations:
+          summary: "CIA-3 Student Portal is DOWN"
+          description: "Service cia3-portal-svc is unreachable or zero cia3-portal pods are up in namespace cia3-devops for more than 10 seconds."
+
+      - alert: ReplicasDegraded
+        expr: (count(up{job="cia3-portal-pods"} == 1) or vector(0)) < 2
+        for: 15s
+        labels:
+          severity: warning
+          service: cia3-portal
+          namespace: cia3-devops
+        annotations:
+          summary: "CIA-3 Student Portal replicas degraded (< 2 ready)"
+          description: "Fewer than 2 cia3-portal pods are ready and scrapeable in namespace cia3-devops (current={{ $value }})."
+
+      - alert: HighErrorRate
+        expr: (sum(rate(app_http_errors_total{job="cia3-portal-pods"}[1m])) / clamp_min(sum(rate(app_http_requests_total{job="cia3-portal-pods"}[1m])), 0.001)) > 0.15
+        for: 10s
+        labels:
+          severity: warning
+          service: cia3-portal
+          namespace: cia3-devops
+        annotations:
+          summary: "High HTTP 5xx error rate detected on CIA-3 Student Portal"
+          description: "HTTP 5xx error ratio exceeded 15% over the last 1 minute (current={{ printf \"%.2f\" $value }})."
+
+      - alert: HighMemoryUsage
+        expr: max(process_resident_memory_bytes{job="cia3-portal-pods"}) > 268435456
+        for: 30s
+        labels:
+          severity: warning
+          service: cia3-portal
+          namespace: cia3-devops
+        annotations:
+          summary: "High resident memory usage on CIA-3 Student Portal"
+          description: "Maximum pod resident memory exceeded 256 MiB (current={{ $value }} bytes)."

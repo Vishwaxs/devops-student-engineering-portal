@@ -1,0 +1,10 @@
+# Release override demonstrating a zero-downtime RollingUpdate to v1.1.0
+# Usage:
+#   helm upgrade --install cia3-portal ./helm/cia3-portal \
+#     -n cia3-devops -f ./helm/cia3-portal/values-v1.1.yaml --wait
+
+image:
+  tag: "v1.1.0"
+
+config:
+  appMessage: "CIA-3 Student Engineering Portal v1.1.0 — Zero-Downtime Helm RollingUpdate"

@@ -1,0 +1,145 @@
+# Default values for cia3-portal.
+# Target namespace: cia3-devops (deploy with: helm upgrade --install cia3-portal ./helm/cia3-portal -n cia3-devops --create-namespace)
+
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/vishwaxs/cia3-student-portal
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+terminationGracePeriodSeconds: 15
+
+preStopSleepSeconds: 5
+
+service:
+  nameOverride: ""
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30180
+
+# Non-sensitive configuration rendered into ConfigMap and injected via envFrom
+config:
+  appName: "CIA-3 Student Engineering Portal"
+  environment: "production"
+  appCourse: "2026-5 MCA B-DevOps"
+  appMessage: "Served via Helm chart cia3-portal with checksum/config RollingUpdate"
+  logLevel: "info"
+  deploySource: ""
+
+# External Secret created out-of-band (never hardcoded in chart or values)
+secret:
+  existingSecret: "cia3-app-secrets"
+  optional: false
+  mountVolume: true
+  mountPath: "/etc/app-secrets"
+  keys:
+    adminUser: "APP_ADMIN_USER"
+    apiToken: "APP_API_TOKEN"
+
+probes:
+  readiness:
+    path: /ready
+    initialDelaySeconds: 3
+    periodSeconds: 5
+    timeoutSeconds: 2
+    failureThreshold: 3
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 2
+    failureThreshold: 3
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "128Mi"
+
+# Post-install / post-upgrade Helm hook Job verifying /ready and /version
+smokeJob:
+  enabled: true
+  image:
+    repository: busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+  backoffLimit: 3
+  activeDeadlineSeconds: 120
+  maxAttempts: 20
+  sleepSeconds: 5
+  resources:
+    requests:
+      cpu: "20m"
+      memory: "16Mi"
+    limits:
+      cpu: "100m"
+      memory: "64Mi"
+
+# Scheduled CronJob polling /healthz and /api/info and printing JSON audit summary
+cronjob:
+  enabled: true
+  nameOverride: ""
+  schedule: "* * * * *"
+  startingDeadlineSeconds: 60
+  concurrencyPolicy: Forbid
+  suspend: false
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  backoffLimit: 2
+  activeDeadlineSeconds: 45
+  image:
+    repository: busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: "20m"
+      memory: "16Mi"
+    limits:
+      cpu: "100m"
+      memory: "64Mi"
