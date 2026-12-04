@@ -37,7 +37,10 @@ helm lint .\helm\cia3-portal --strict
 # 3. Verify Kubernetes resources, HTTP routes, Prometheus, Alertmanager & Grafana
 .\scripts\verify_end_to_end.ps1
 
-# 4. Run live fault injection (HighErrorRate + ApplicationDown outage) & recovery test
+# 4. Open all 5 browser links persistently on Windows (`8180`, `9190`, `9193`, `9199`, `3130`)
+.\scripts\start_tunnels.ps1
+
+# 5. Run live fault injection (HighErrorRate + ApplicationDown outage) & recovery test
 .\scripts\outage_and_recovery_test.ps1
 ```
 
@@ -46,3 +49,4 @@ helm lint .\helm\cia3-portal --strict
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System design, provenance attribution & port map
 - [evidence/SCREENSHOT_REGISTER.md](evidence/SCREENSHOT_REGISTER.md) — Verified Windows & browser screenshot index (added after execution verification)
 - Additional reports (`CIA3_End_to_End_DevOps_Project_Vishwas_Vashishtha_2547255.{pdf,docx}`, `VIVA_PREPARATION.md`, `LIVE_DEMONSTRATION_GUIDE.md`, `QUICK_COMMAND_REFERENCE.md`, `EXECUTION_VERIFICATION_REPORT.md`)
+

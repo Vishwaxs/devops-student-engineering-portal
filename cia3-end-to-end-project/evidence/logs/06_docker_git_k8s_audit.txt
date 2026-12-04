@@ -1,0 +1,34 @@
+=== GIT BRANCH & COMMITS ===
+38dcaa0 feat(cia3): add end-to-end DevOps portal with CI/CD, Helm/K8s, and Prometheus/Alertmanager/Grafana observability
+20e859c Add Lab 7 documentation, execution guides, viva prep, and checklist [skip ci]
+2221899 Fix GHCR login on Windows runner in Lab 7 GitHub Actions workflow
+ecbb0ed Add Lab 7 CI/CD pipelines (Node.js portal, Dockerfile, Jenkinsfile, GitHub Actions workflow)
+75d4991 Add DevOps Lab Exercise 6: Kubernetes Jobs, CronJobs, ConfigMaps, Secrets and Helm
+
+=== DOCKER IMAGES ===
+REPOSITORY                             TAG           IMAGE ID       SIZE
+ghcr.io/vishwaxs/cia3-student-portal   v1.1.0        959b277fbfef   205MB
+ghcr.io/vishwaxs/cia3-student-portal   latest        9f6372d1f40c   205MB
+ghcr.io/vishwaxs/cia3-student-portal   sha-38dcaa0   9f6372d1f40c   205MB
+
+=== HELM RELEASES & HISTORY ===
+NAME       	NAMESPACE  	REVISION	UPDATED                              	STATUS  	CHART            	APP VERSION
+cia3-portal	cia3-devops	3       	2026-12-03 21:36:48.3639212 +0530 IST	deployed	cia3-portal-1.0.0	1.0.0      
+
+REVISION	UPDATED                 	STATUS    	CHART            	APP VERSION	DESCRIPTION     
+1       	Thu Dec  3 21:29:06 2026	superseded	cia3-portal-1.0.0	1.0.0      	Install complete
+2       	Thu Dec  3 21:36:22 2026	superseded	cia3-portal-1.0.0	1.0.0      	Upgrade complete
+3       	Thu Dec  3 21:36:48 2026	deployed  	cia3-portal-1.0.0	1.0.0      	Rollback to 1   
+
+=== KUBERNETES CONFIGMAP & SECRET METADATA (REDACTED) ===
+Name:         cia3-app-secrets
+Namespace:    cia3-devops
+Labels:       <none>
+Annotations:  <none>
+
+Type:  Opaque
+
+Data
+====
+APP_ADMIN_USER:  10 bytes
+APP_API_TOKEN:   18 bytes

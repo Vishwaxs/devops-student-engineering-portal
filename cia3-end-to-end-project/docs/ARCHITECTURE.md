@@ -88,15 +88,15 @@
 
 ## 3. Port, Namespace & Resource Allocation (Collision-Free)
 
-All CIA-3 Kubernetes workloads reside in isolated namespace **`cia3-devops`**, keeping prior labs (`devops-lab5` on `:30080`, `lab7` Docker on `:8095/:8096`, `lab8` Docker Compose on `:8098/:9090/:9093/:9099/:3005`, `airflow` on `:8080`) untouched and conflict-free:
+All CIA-3 Kubernetes workloads reside in isolated namespace **`cia3-devops`**, keeping prior labs (`devops-lab5` on `:30080`, `lab7` Docker on `:8095/:8096`, `lab8` Docker Compose on `:8098/:9090/:9093/:9099/:3005`, `airflow` on `:8080`) untouched and conflict-free. Because Docker Desktop Kind (`desktop-control-plane`) binds `NodePort` ranges inside the cluster container rather than on Windows `localhost`, run `.\scripts\start_tunnels.ps1` for persistent Windows browser access:
 
-| Component | K8s Resource Name | Cluster Port / NodePort | Local Verification Port-Forward |
+| Component | K8s Resource Name | Cluster Port / NodePort | Windows Browser Link (`start_tunnels.ps1`) |
 |---|---|---|---|
-| Student Portal App | `cia3-portal-svc` | `80 -> 8080` (`NodePort: 30180`) | `127.0.0.1:8180` |
-| Prometheus | `cia3-prometheus-svc` | `9090 -> 9090` (`NodePort: 30190`) | `127.0.0.1:9190` |
-| Alertmanager | `cia3-alertmanager-svc` | `9093 -> 9093` (`NodePort: 30193`) | `127.0.0.1:9193` |
-| Webhook Receiver | `cia3-webhook-svc` | `9099 -> 9099` (`NodePort: 30199`) | `127.0.0.1:9199` |
-| Grafana | `cia3-grafana-svc` | `3000 -> 3000` (`NodePort: 30130`) | `127.0.0.1:3130` |
+| Student Portal App | `cia3-portal-svc` | `80 -> 8080` (`NodePort: 30180`) | `http://127.0.0.1:8180` |
+| Prometheus | `cia3-prometheus-svc` | `9090 -> 9090` (`NodePort: 30190`) | `http://127.0.0.1:9190` |
+| Alertmanager | `cia3-alertmanager-svc` | `9093 -> 9093` (`NodePort: 30193`) | `http://127.0.0.1:9193` |
+| Webhook Receiver | `cia3-webhook-svc` | `9099 -> 9099` (`NodePort: 30199`) | `http://127.0.0.1:9199` |
+| Grafana | `cia3-grafana-svc` | `3000 -> 3000` (`NodePort: 30130`) | `http://127.0.0.1:3130` |
 
 ---
 

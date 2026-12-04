@@ -53,3 +53,4 @@ foreach ($dep in @("cia3-portal", "cia3-prometheus", "cia3-alertmanager", "cia3-
 }
 
 Write-Host "`nDeployment complete in namespace $Namespace." -ForegroundColor Green
+

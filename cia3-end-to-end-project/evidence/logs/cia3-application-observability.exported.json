@@ -1,0 +1,650 @@
+{
+    "meta":  {
+                 "type":  "db",
+                 "canSave":  true,
+                 "canEdit":  true,
+                 "canAdmin":  true,
+                 "canStar":  false,
+                 "canDelete":  true,
+                 "slug":  "cia-3-kubernetes-application-observability",
+                 "url":  "/d/cia3-app-obs/cia-3-kubernetes-application-observability",
+                 "expires":  "0001-01-01T00:00:00Z",
+                 "created":  "2026-12-03T15:59:13Z",
+                 "updated":  "2026-12-03T15:59:13Z",
+                 "updatedBy":  "Anonymous",
+                 "createdBy":  "Anonymous",
+                 "version":  1,
+                 "hasAcl":  false,
+                 "isFolder":  false,
+                 "folderId":  0,
+                 "folderUid":  "",
+                 "folderTitle":  "General",
+                 "folderUrl":  "",
+                 "provisioned":  true,
+                 "provisionedExternalId":  "cia3-application-observability.json",
+                 "annotationsPermissions":  {
+                                                "dashboard":  {
+                                                                  "canAdd":  true,
+                                                                  "canEdit":  true,
+                                                                  "canDelete":  true
+                                                              },
+                                                "organization":  {
+                                                                     "canAdd":  true,
+                                                                     "canEdit":  true,
+                                                                     "canDelete":  true
+                                                                 }
+                                            }
+             },
+    "dashboard":  {
+                      "annotations":  {
+                                          "list":  [
+                                                       {
+                                                           "builtIn":  1,
+                                                           "datasource":  {
+                                                                              "type":  "grafana",
+                                                                              "uid":  "-- Grafana --"
+                                                                          },
+                                                           "enable":  true,
+                                                           "hide":  true,
+                                                           "iconColor":  "rgba(0, 211, 255, 1)",
+                                                           "name":  "Annotations \u0026 Alerts",
+                                                           "type":  "dashboard"
+                                                       }
+                                                   ]
+                                      },
+                      "editable":  true,
+                      "fiscalYearStartMonth":  0,
+                      "graphTooltip":  1,
+                      "id":  1,
+                      "links":  [
+
+                                ],
+                      "panels":  [
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "mappings":  [
+                                                                                               {
+                                                                                                   "options":  {
+                                                                                                                   "0":  {
+                                                                                                                             "color":  "red",
+                                                                                                                             "text":  "DOWN"
+                                                                                                                         },
+                                                                                                                   "1":  {
+                                                                                                                             "color":  "green",
+                                                                                                                             "text":  "UP"
+                                                                                                                         }
+                                                                                                               },
+                                                                                                   "type":  "value"
+                                                                                               }
+                                                                                           ],
+                                                                              "thresholds":  {
+                                                                                                 "mode":  "absolute",
+                                                                                                 "steps":  [
+                                                                                                               {
+                                                                                                                   "color":  "red",
+                                                                                                                   "value":  null
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "green",
+                                                                                                                   "value":  1
+                                                                                                               }
+                                                                                                           ]
+                                                                                             }
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  4,
+                                                         "w":  5,
+                                                         "x":  0,
+                                                         "y":  0
+                                                     },
+                                         "id":  1,
+                                         "options":  {
+                                                         "colorMode":  "background",
+                                                         "graphMode":  "none",
+                                                         "justifyMode":  "center",
+                                                         "textMode":  "value_and_name"
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "up{job=\"cia3-portal-service\"}",
+                                                             "legendFormat":  "cia3-portal-svc",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "Application Availability (up)",
+                                         "type":  "stat"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "decimals":  0,
+                                                                              "thresholds":  {
+                                                                                                 "mode":  "absolute",
+                                                                                                 "steps":  [
+                                                                                                               {
+                                                                                                                   "color":  "red",
+                                                                                                                   "value":  null
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "orange",
+                                                                                                                   "value":  1
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "green",
+                                                                                                                   "value":  2
+                                                                                                               }
+                                                                                                           ]
+                                                                                             }
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  4,
+                                                         "w":  5,
+                                                         "x":  5,
+                                                         "y":  0
+                                                     },
+                                         "id":  2,
+                                         "options":  {
+                                                         "colorMode":  "background",
+                                                         "graphMode":  "none",
+                                                         "justifyMode":  "center",
+                                                         "textMode":  "value"
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "count(up{job=\"cia3-portal-pods\"} == 1) or vector(0)",
+                                                             "legendFormat":  "Ready Pods",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "Ready App Pods",
+                                         "type":  "stat"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "decimals":  0,
+                                                                              "thresholds":  {
+                                                                                                 "mode":  "absolute",
+                                                                                                 "steps":  [
+                                                                                                               {
+                                                                                                                   "color":  "green",
+                                                                                                                   "value":  null
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "red",
+                                                                                                                   "value":  1
+                                                                                                               }
+                                                                                                           ]
+                                                                                             }
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  4,
+                                                         "w":  4,
+                                                         "x":  10,
+                                                         "y":  0
+                                                     },
+                                         "id":  3,
+                                         "options":  {
+                                                         "colorMode":  "background",
+                                                         "graphMode":  "none",
+                                                         "justifyMode":  "center",
+                                                         "textMode":  "value"
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+                                                             "legendFormat":  "Firing Alerts",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "Active Firing Alerts",
+                                         "type":  "stat"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "decimals":  0,
+                                                                              "thresholds":  {
+                                                                                                 "mode":  "absolute",
+                                                                                                 "steps":  [
+                                                                                                               {
+                                                                                                                   "color":  "blue",
+                                                                                                                   "value":  null
+                                                                                                               }
+                                                                                                           ]
+                                                                                             }
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  4,
+                                                         "w":  5,
+                                                         "x":  14,
+                                                         "y":  0
+                                                     },
+                                         "id":  4,
+                                         "options":  {
+                                                         "colorMode":  "value",
+                                                         "graphMode":  "area",
+                                                         "justifyMode":  "center"
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "sum(app_http_requests_total{job=\"cia3-portal-pods\"})",
+                                                             "legendFormat":  "Total Requests",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "Total HTTP Requests (All Pods)",
+                                         "type":  "stat"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "decimals":  0,
+                                                                              "thresholds":  {
+                                                                                                 "mode":  "absolute",
+                                                                                                 "steps":  [
+                                                                                                               {
+                                                                                                                   "color":  "green",
+                                                                                                                   "value":  null
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "orange",
+                                                                                                                   "value":  1
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "red",
+                                                                                                                   "value":  5
+                                                                                                               }
+                                                                                                           ]
+                                                                                             }
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  4,
+                                                         "w":  5,
+                                                         "x":  19,
+                                                         "y":  0
+                                                     },
+                                         "id":  5,
+                                         "options":  {
+                                                         "colorMode":  "value",
+                                                         "graphMode":  "area",
+                                                         "justifyMode":  "center"
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "sum(app_http_errors_total{job=\"cia3-portal-pods\"}) or vector(0)",
+                                                             "legendFormat":  "5xx Errors",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "Total 5xx Errors (All Pods)",
+                                         "type":  "stat"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "custom":  {
+                                                                                             "drawStyle":  "line",
+                                                                                             "fillOpacity":  12,
+                                                                                             "lineWidth":  2
+                                                                                         },
+                                                                              "min":  0,
+                                                                              "unit":  "reqps"
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  8,
+                                                         "w":  12,
+                                                         "x":  0,
+                                                         "y":  4
+                                                     },
+                                         "id":  6,
+                                         "options":  {
+                                                         "legend":  {
+                                                                        "displayMode":  "list",
+                                                                        "placement":  "bottom",
+                                                                        "showLegend":  true
+                                                                    }
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "sum by (route) (rate(app_http_requests_total{job=\"cia3-portal-pods\"}[1m]))",
+                                                             "legendFormat":  "{{route}}",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "HTTP Request Rate by Route",
+                                         "type":  "timeseries"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "custom":  {
+                                                                                             "drawStyle":  "line",
+                                                                                             "fillOpacity":  15,
+                                                                                             "lineWidth":  2
+                                                                                         },
+                                                                              "min":  0,
+                                                                              "thresholds":  {
+                                                                                                 "mode":  "absolute",
+                                                                                                 "steps":  [
+                                                                                                               {
+                                                                                                                   "color":  "green",
+                                                                                                                   "value":  null
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "red",
+                                                                                                                   "value":  15
+                                                                                                               }
+                                                                                                           ]
+                                                                                             },
+                                                                              "unit":  "percent"
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  8,
+                                                         "w":  12,
+                                                         "x":  12,
+                                                         "y":  4
+                                                     },
+                                         "id":  7,
+                                         "options":  {
+                                                         "legend":  {
+                                                                        "displayMode":  "list",
+                                                                        "placement":  "bottom",
+                                                                        "showLegend":  true
+                                                                    }
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "100 * (sum(rate(app_http_errors_total{job=\"cia3-portal-pods\"}[1m])) / clamp_min(sum(rate(app_http_requests_total{job=\"cia3-portal-pods\"}[1m])), 0.001)) or vector(0)",
+                                                             "legendFormat":  "5xx Error %",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "HTTP 5xx Error Rate (%)",
+                                         "type":  "timeseries"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "custom":  {
+                                                                                             "drawStyle":  "line",
+                                                                                             "fillOpacity":  12,
+                                                                                             "lineWidth":  2
+                                                                                         },
+                                                                              "min":  0,
+                                                                              "unit":  "s"
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  8,
+                                                         "w":  12,
+                                                         "x":  0,
+                                                         "y":  12
+                                                     },
+                                         "id":  8,
+                                         "options":  {
+                                                         "legend":  {
+                                                                        "displayMode":  "list",
+                                                                        "placement":  "bottom",
+                                                                        "showLegend":  true
+                                                                    }
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "histogram_quantile(0.95, sum by (le) (rate(app_http_request_duration_seconds_bucket{job=\"cia3-portal-pods\"}[1m])))",
+                                                             "legendFormat":  "p95 Latency",
+                                                             "refId":  "A"
+                                                         },
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "sum(rate(app_http_request_duration_seconds_sum{job=\"cia3-portal-pods\"}[1m])) / clamp_min(sum(rate(app_http_request_duration_seconds_count{job=\"cia3-portal-pods\"}[1m])), 0.001)",
+                                                             "legendFormat":  "Mean Latency",
+                                                             "refId":  "B"
+                                                         }
+                                                     ],
+                                         "title":  "Request Latency (p95 \u0026 Mean)",
+                                         "type":  "timeseries"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "custom":  {
+                                                                                             "drawStyle":  "line",
+                                                                                             "fillOpacity":  12,
+                                                                                             "lineWidth":  2
+                                                                                         },
+                                                                              "min":  0,
+                                                                              "unit":  "percent"
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  8,
+                                                         "w":  12,
+                                                         "x":  12,
+                                                         "y":  12
+                                                     },
+                                         "id":  9,
+                                         "options":  {
+                                                         "legend":  {
+                                                                        "displayMode":  "list",
+                                                                        "placement":  "bottom",
+                                                                        "showLegend":  true
+                                                                    }
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "100 * rate(process_cpu_seconds_total{job=\"cia3-portal-pods\"}[1m])",
+                                                             "legendFormat":  "{{pod}}",
+                                                             "refId":  "A"
+                                                         }
+                                                     ],
+                                         "title":  "Per-Pod CPU Usage (%)",
+                                         "type":  "timeseries"
+                                     },
+                                     {
+                                         "datasource":  {
+                                                            "type":  "prometheus",
+                                                            "uid":  "prometheus"
+                                                        },
+                                         "fieldConfig":  {
+                                                             "defaults":  {
+                                                                              "custom":  {
+                                                                                             "drawStyle":  "line",
+                                                                                             "fillOpacity":  12,
+                                                                                             "lineWidth":  2
+                                                                                         },
+                                                                              "min":  0,
+                                                                              "thresholds":  {
+                                                                                                 "mode":  "absolute",
+                                                                                                 "steps":  [
+                                                                                                               {
+                                                                                                                   "color":  "green",
+                                                                                                                   "value":  null
+                                                                                                               },
+                                                                                                               {
+                                                                                                                   "color":  "red",
+                                                                                                                   "value":  268435456
+                                                                                                               }
+                                                                                                           ]
+                                                                                             },
+                                                                              "unit":  "bytes"
+                                                                          },
+                                                             "overrides":  [
+
+                                                                           ]
+                                                         },
+                                         "gridPos":  {
+                                                         "h":  8,
+                                                         "w":  24,
+                                                         "x":  0,
+                                                         "y":  20
+                                                     },
+                                         "id":  10,
+                                         "options":  {
+                                                         "legend":  {
+                                                                        "displayMode":  "list",
+                                                                        "placement":  "bottom",
+                                                                        "showLegend":  true
+                                                                    }
+                                                     },
+                                         "targets":  [
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "process_resident_memory_bytes{job=\"cia3-portal-pods\"}",
+                                                             "legendFormat":  "{{pod}} - RSS",
+                                                             "refId":  "A"
+                                                         },
+                                                         {
+                                                             "datasource":  {
+                                                                                "type":  "prometheus",
+                                                                                "uid":  "prometheus"
+                                                                            },
+                                                             "expr":  "nodejs_heap_size_used_bytes{job=\"cia3-portal-pods\"}",
+                                                             "legendFormat":  "{{pod}} - Heap Used",
+                                                             "refId":  "B"
+                                                         }
+                                                     ],
+                                         "title":  "Per-Pod Memory Usage (RSS \u0026 Heap)",
+                                         "type":  "timeseries"
+                                     }
+                                 ],
+                      "refresh":  "5s",
+                      "schemaVersion":  39,
+                      "tags":  [
+                                   "cia3",
+                                   "kubernetes",
+                                   "devops",
+                                   "prometheus",
+                                   "observability"
+                               ],
+                      "templating":  {
+                                         "list":  [
+
+                                                  ]
+                                     },
+                      "time":  {
+                                   "from":  "now-15m",
+                                   "to":  "now"
+                               },
+                      "timepicker":  {
+
+                                     },
+                      "timezone":  "browser",
+                      "title":  "CIA-3 - Kubernetes Application Observability",
+                      "uid":  "cia3-app-obs",
+                      "version":  1
+                  }
+}

@@ -1,0 +1,239 @@
+{
+    "totalReceived":  6,
+    "deliveries":  [
+                       {
+                           "receivedAt":  "2026-12-03T16:10:27.898Z",
+                           "status":  "resolved",
+                           "receiver":  "cia3-webhook",
+                           "groupLabels":  {
+                                               "alertname":  "ReplicasDegraded",
+                                               "namespace":  "cia3-devops",
+                                               "severity":  "warning"
+                                           },
+                           "commonLabels":  {
+                                                "alertname":  "ReplicasDegraded",
+                                                "namespace":  "cia3-devops",
+                                                "service":  "cia3-portal",
+                                                "severity":  "warning"
+                                            },
+                           "alerts":  [
+                                          {
+                                              "status":  "resolved",
+                                              "labels":  {
+                                                             "alertname":  "ReplicasDegraded",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "warning"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "Fewer than 2 cia3-portal pods are ready and scrapeable in namespace cia3-devops (current=0).",
+                                                                  "summary":  "CIA-3 Student Portal replicas degraded (\u003c 2 ready)"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:47.918Z",
+                                              "endsAt":  "2026-12-03T16:10:17.918Z"
+                                          }
+                                      ]
+                       },
+                       {
+                           "receivedAt":  "2026-12-03T16:10:27.898Z",
+                           "status":  "resolved",
+                           "receiver":  "cia3-webhook",
+                           "groupLabels":  {
+                                               "alertname":  "ApplicationDown",
+                                               "namespace":  "cia3-devops",
+                                               "severity":  "critical"
+                                           },
+                           "commonLabels":  {
+                                                "alertname":  "ApplicationDown",
+                                                "namespace":  "cia3-devops",
+                                                "service":  "cia3-portal",
+                                                "severity":  "critical"
+                                            },
+                           "alerts":  [
+                                          {
+                                              "status":  "resolved",
+                                              "labels":  {
+                                                             "alertname":  "ApplicationDown",
+                                                             "app":  "cia3-portal",
+                                                             "instance":  "cia3-portal-svc.cia3-devops.svc.cluster.local:80",
+                                                             "job":  "cia3-portal-service",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "critical"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "Service cia3-portal-svc is unreachable or zero cia3-portal pods are up in namespace cia3-devops for more than 10 seconds.",
+                                                                  "summary":  "CIA-3 Student Portal is DOWN"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:37.918Z",
+                                              "endsAt":  "2026-12-03T16:10:17.918Z"
+                                          },
+                                          {
+                                              "status":  "resolved",
+                                              "labels":  {
+                                                             "alertname":  "ApplicationDown",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "critical"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "Service cia3-portal-svc is unreachable or zero cia3-portal pods are up in namespace cia3-devops for more than 10 seconds.",
+                                                                  "summary":  "CIA-3 Student Portal is DOWN"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:42.918Z",
+                                              "endsAt":  "2026-12-03T16:10:17.918Z"
+                                          }
+                                      ]
+                       },
+                       {
+                           "receivedAt":  "2026-12-03T16:10:08.122Z",
+                           "status":  "resolved",
+                           "receiver":  "cia3-webhook",
+                           "groupLabels":  {
+                                               "alertname":  "HighErrorRate",
+                                               "namespace":  "cia3-devops",
+                                               "severity":  "warning"
+                                           },
+                           "commonLabels":  {
+                                                "alertname":  "HighErrorRate",
+                                                "namespace":  "cia3-devops",
+                                                "service":  "cia3-portal",
+                                                "severity":  "warning"
+                                            },
+                           "alerts":  [
+                                          {
+                                              "status":  "resolved",
+                                              "labels":  {
+                                                             "alertname":  "HighErrorRate",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "warning"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "HTTP 5xx error ratio exceeded 15% over the last 1 minute (current=0.32).",
+                                                                  "summary":  "High HTTP 5xx error rate detected on CIA-3 Student Portal"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:02.918Z",
+                                              "endsAt":  "2026-12-03T16:09:57.918Z"
+                                          }
+                                      ]
+                       },
+                       {
+                           "receivedAt":  "2026-12-03T16:09:57.899Z",
+                           "status":  "firing",
+                           "receiver":  "cia3-webhook",
+                           "groupLabels":  {
+                                               "alertname":  "ReplicasDegraded",
+                                               "namespace":  "cia3-devops",
+                                               "severity":  "warning"
+                                           },
+                           "commonLabels":  {
+                                                "alertname":  "ReplicasDegraded",
+                                                "namespace":  "cia3-devops",
+                                                "service":  "cia3-portal",
+                                                "severity":  "warning"
+                                            },
+                           "alerts":  [
+                                          {
+                                              "status":  "firing",
+                                              "labels":  {
+                                                             "alertname":  "ReplicasDegraded",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "warning"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "Fewer than 2 cia3-portal pods are ready and scrapeable in namespace cia3-devops (current=0).",
+                                                                  "summary":  "CIA-3 Student Portal replicas degraded (\u003c 2 ready)"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:47.918Z",
+                                              "endsAt":  "0001-01-01T00:00:00Z"
+                                          }
+                                      ]
+                       },
+                       {
+                           "receivedAt":  "2026-12-03T16:09:47.897Z",
+                           "status":  "firing",
+                           "receiver":  "cia3-webhook",
+                           "groupLabels":  {
+                                               "alertname":  "ApplicationDown",
+                                               "namespace":  "cia3-devops",
+                                               "severity":  "critical"
+                                           },
+                           "commonLabels":  {
+                                                "alertname":  "ApplicationDown",
+                                                "namespace":  "cia3-devops",
+                                                "service":  "cia3-portal",
+                                                "severity":  "critical"
+                                            },
+                           "alerts":  [
+                                          {
+                                              "status":  "firing",
+                                              "labels":  {
+                                                             "alertname":  "ApplicationDown",
+                                                             "app":  "cia3-portal",
+                                                             "instance":  "cia3-portal-svc.cia3-devops.svc.cluster.local:80",
+                                                             "job":  "cia3-portal-service",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "critical"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "Service cia3-portal-svc is unreachable or zero cia3-portal pods are up in namespace cia3-devops for more than 10 seconds.",
+                                                                  "summary":  "CIA-3 Student Portal is DOWN"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:37.918Z",
+                                              "endsAt":  "0001-01-01T00:00:00Z"
+                                          },
+                                          {
+                                              "status":  "firing",
+                                              "labels":  {
+                                                             "alertname":  "ApplicationDown",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "critical"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "Service cia3-portal-svc is unreachable or zero cia3-portal pods are up in namespace cia3-devops for more than 10 seconds.",
+                                                                  "summary":  "CIA-3 Student Portal is DOWN"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:42.918Z",
+                                              "endsAt":  "0001-01-01T00:00:00Z"
+                                          }
+                                      ]
+                       },
+                       {
+                           "receivedAt":  "2026-12-03T16:09:08.427Z",
+                           "status":  "firing",
+                           "receiver":  "cia3-webhook",
+                           "groupLabels":  {
+                                               "alertname":  "HighErrorRate",
+                                               "namespace":  "cia3-devops",
+                                               "severity":  "warning"
+                                           },
+                           "commonLabels":  {
+                                                "alertname":  "HighErrorRate",
+                                                "namespace":  "cia3-devops",
+                                                "service":  "cia3-portal",
+                                                "severity":  "warning"
+                                            },
+                           "alerts":  [
+                                          {
+                                              "status":  "firing",
+                                              "labels":  {
+                                                             "alertname":  "HighErrorRate",
+                                                             "namespace":  "cia3-devops",
+                                                             "service":  "cia3-portal",
+                                                             "severity":  "warning"
+                                                         },
+                                              "annotations":  {
+                                                                  "description":  "HTTP 5xx error ratio exceeded 15% over the last 1 minute (current=0.41).",
+                                                                  "summary":  "High HTTP 5xx error rate detected on CIA-3 Student Portal"
+                                                              },
+                                              "startsAt":  "2026-12-03T16:09:02.918Z",
+                                              "endsAt":  "0001-01-01T00:00:00Z"
+                                          }
+                                      ]
+                       }
+                   ]
+}

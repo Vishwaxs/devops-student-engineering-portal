@@ -1,0 +1,4 @@
+NAME                           READY   STATUS    RESTARTS   AGE    IP            NODE                    NOMINATED NODE   READINESS GATES
+cia3-portal-65545f9cc6-7zjsg   1/1     Running   0          15s    10.244.0.20   desktop-control-plane   <none>           <none>
+cia3-portal-65545f9cc6-s68r9   1/1     Running   0          6m7s   10.244.0.13   desktop-control-plane   <none>           <none>
+cia3-portal-65545f9cc6-vdfjx   1/1     Running   0          6m7s   10.244.0.12   desktop-control-plane   <none>           <none>

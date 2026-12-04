@@ -1,0 +1,14 @@
+v1.1.0 /version: {"app":"CIA-3 Student Engineering Portal","version":"1.1.0","buildNumber":"2","gitCommit":"38dcaa0","deploySource":"Helm RollingUpdate v1.1.0","builtAt":"2026-12-03T16:06:17.715Z","podName":"cia3-portal-777659467f-2h8jh","hostname":"cia3-portal-777659467f-2h8jh"}
+Rollback /version: {"app":"CIA-3 Student Engineering Portal","version":"1.0.0","buildNumber":"1","gitCommit":"38dcaa0","deploySource":"GitHub Actions -\u003e Helm/K8s","builtAt":"2026-12-03T15:58:15.699Z","podName":"cia3-portal-65545f9cc6-gtrrc","hostname":"cia3-portal-65545f9cc6-gtrrc"}
+Deleted Pod: pod "cia3-portal-65545f9cc6-5m9q7" deleted from cia3-devops namespace
+
+=== HELM HISTORY ===
+REVISION	UPDATED                 	STATUS    	CHART            	APP VERSION	DESCRIPTION     
+1       	Thu Dec  3 21:29:06 2026	superseded	cia3-portal-1.0.0	1.0.0      	Install complete
+2       	Thu Dec  3 21:36:22 2026	superseded	cia3-portal-1.0.0	1.0.0      	Upgrade complete
+3       	Thu Dec  3 21:36:48 2026	deployed  	cia3-portal-1.0.0	1.0.0      	Rollback to 1   
+
+=== PODS AFTER SELF-HEAL ===
+NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+cia3-portal-65545f9cc6-bcbnz   1/1     Running   0          8s    10.244.0.29   desktop-control-plane   <none>           <none>
+cia3-portal-65545f9cc6-gtrrc   1/1     Running   0          28s   10.244.0.26   desktop-control-plane   <none>           <none>

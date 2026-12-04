@@ -1,0 +1,41 @@
+=== SMOKE JOB LOG ===
+=== CIA-3 Smoke Verification Job (Helm Hook) ===
+Target: http://cia3-portal-svc.cia3-devops.svc.cluster.local | Pod: cia3-portal-smoke-job-7pbfl | Started: 2026-12-03T15:59:15Z
+Attempt 1/20: /ready responded -> {"status":"READY","podName":"cia3-portal-65545f9cc6-s68r9","version":"1.0.0"}
+/version responded -> {"app":"CIA-3 Student Engineering Portal","version":"1.0.0","buildNumber":"1","gitCommit":"38dcaa0","deploySource":"GitHub Actions -> Helm/K8s","builtAt":"2026-12-03T15:58:15.699Z","podName":"cia3-portal-65545f9cc6-vdfjx","hostname":"cia3-portal-65545f9cc6-vdfjx"}
+=== Smoke Check PASSED at 2026-12-03T15:59:15Z ===
+
+=== CRONJOB (cia3-health-audit-29938561) LOG ===
+{"timestamp":"2026-12-03T16:01:00Z","auditorPod":"cia3-health-audit-29938561-4ts2f","target":"http://cia3-portal-svc.cia3-devops.svc.cluster.local","status":"PASS","healthz":{"status":"UP","service":"cia3-student-portal","version":"1.0.0","uptimeSeconds":111},"apiInfo":{"app":"CIA-3 Student Engineering Portal","version":"1.0.0","environment":"production","podName":"cia3-portal-65545f9cc6-s68r9","podNamespace":"cia3-devops","podIp":"10.244.0.13","nodeName":"desktop-control-plane","nodeVersion":"v20.20.2","uptimeSeconds":111,"totalRequests":82,"totalErrors":0,"memoryRssMB":55,"deploySource":"GitHub Actions -> Helm/K8s"}}
+
+=== GRAFANA PROVISIONING AUDIT ===
+
+logger=featuremgmt t=2026-12-03T15:59:08.842216855Z level=info msg=FeatureToggles dashboardSceneForViewers=true 
+transformationsVariableSupport=true logsInfiniteScrolling=true lokiStructuredMetadata=true correlations=true 
+annotationPermissionUpdate=true cloudWatchNewLabelParsing=true logsExploreTableVisualisation=true 
+openSearchBackendFlowEnabled=true prometheusMetricEncyclopedia=true promQLScope=true alertingNoDataErrorExecution=true 
+angularDeprecationUI=true publicDashboardsScene=true notificationBanner=true logsContextDatasourceUi=true 
+autoMigrateXYChartPanel=true addFieldFromCalculationStatFunctions=true groupToNestedTableTransformation=true 
+transformationsRedesign=true kubernetesPlaylists=true prometheusAzureOverrideAudience=true accessControlOnCall=true 
+alertingInsights=true topnav=true dataplaneFrontendFallback=true ssoSettingsApi=true prometheusConfigOverhaulAuth=true 
+lokiMetricDataplane=true panelMonitoring=true logRowsPopoverMenu=true lokiQuerySplitting=true formatString=true 
+dashboardScene=true tlsMemcached=true exploreMetrics=true lokiQueryHints=true cloudWatchCrossAccountQuerying=true 
+managedPluginsInstall=true dashgpt=true awsAsyncQueryCaching=true cloudWatchRoundUpEndTime=true pinNavItems=true 
+influxdbBackendMigration=true recoveryThreshold=true dashboardSceneSolo=true alertingSimplifiedRouting=true 
+publicDashboards=true recordedQueriesMulti=true nestedFolders=true
+logger=migrator t=2026-12-03T15:59:11.593669903Z level=info msg="Executing migration" id="add snapshot error_string 
+column"
+logger=migrator t=2026-12-03T15:59:11.596951336Z level=info msg="Migration successfully executed" id="add snapshot 
+error_string column" duration=3.282385ms
+logger=plugins.registration t=2026-12-03T15:59:12.554234467Z level=error msg="Could not register plugin" 
+pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-12-03T15:59:12.55433216Z level=error msg="Could not initialize plugin" 
+pluginId=xychart error="plugin xychart is already registered"
+logger=ngalert.state.manager t=2026-12-03T15:59:12.664220285Z level=info msg="Running in alternative execution of 
+Error/NoData mode"
+logger=sqlstore.transactions t=2026-12-03T15:59:13.158312483Z level=info msg="Database locked, sleeping then retrying" 
+error="database is locked" retry=0 code="database is locked"
+logger=sqlstore.transactions t=2026-12-03T15:59:13.258222344Z level=info msg="Database locked, sleeping then retrying" 
+error="database is locked" retry=1 code="database is locked"
+
+

@@ -5,14 +5,16 @@ Namespace : {{ .Release.Namespace }} (recommended target: cia3-devops)
 Service   : {{ include "cia3-portal.serviceName" . }} ({{ .Values.service.type }}, port {{ .Values.service.port }} -> {{ .Values.service.targetPort }})
 Image     : {{ .Values.image.repository }}:{{ .Values.image.tag }}
 
-1. Local Port-Forward (uses :8180 to avoid colliding with :8080):
+1. Open All 5 Browser UIs on Windows Docker Desktop (required because Kind node ports stay inside the cluster container):
+   .\scripts\start_tunnels.ps1
+   Or single-service port-forward:
    kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "cia3-portal.serviceName" . }} 8180:{{ .Values.service.port }}
    Open: http://127.0.0.1:8180
 
 {{- if eq .Values.service.type "NodePort" }}
 
-2. Direct NodePort Access:
-   http://localhost:{{ .Values.service.nodePort }}
+2. Cluster-Internal / Direct NodePort (Linux node IP or Killercoda):
+   NodePort {{ .Values.service.nodePort }} -> Container Port {{ .Values.service.targetPort }}
 {{- end }}
 
 3. Verify Rollout, Smoke Job, and Health-Audit CronJob:
